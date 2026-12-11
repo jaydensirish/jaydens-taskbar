@@ -11,6 +11,16 @@
     <RootNamespace>JaydensTaskbar</RootNamespace>
     <Product>Jayden's Taskbar</Product>
     <Version>1.0.0</Version>
+    <Company>Jayden</Company>
+    <Copyright>Copyright (c) 2026 Jayden</Copyright>
+    <Description>Liquid-glass taskbar for Windows 11</Description>
+    <!-- one exe holds everything, so a release needs only that one file signed -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <DebugType>embedded</DebugType>
+    <!-- keep the product version a plain "1.0.0" (no commit hash), as code signing checks it -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <StartupObject>JaydensTaskbar.Program</StartupObject>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>

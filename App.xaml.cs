@@ -119,6 +119,14 @@ namespace JaydensTaskbar
             explorer.HideExplorerTaskbar = true;
             bar.Appear();
             Log.Info("Taskbar on");
+            if (!Settings.Welcomed)
+            {
+                // tell the user what changed on their system, once
+                Settings.Welcomed = true;
+                Settings.Save();
+                new HintToast("Jayden's Taskbar has replaced the Windows taskbar" + (Settings.StartWithWindows ? " and will start with Windows" : "") +
+                    ". Ctrl+Alt+T switches back. Change this with the gear on the right.").ShowHint(BarWindow.PillTopFromBottom + 6, 9);
+            }
         }
 
         void TurnOff()

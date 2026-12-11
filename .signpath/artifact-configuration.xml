@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Paste into SignPath: Project > Artifact configurations. The build uploads a zip holding the single-file exe. -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file path="JaydensTaskbar.exe" product-name="Jayden's Taskbar" product-version="${version}" company-name="Jayden">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

@@ -3,21 +3,32 @@ name: Build
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: windows-latest
+    permissions:
+      contents: write   # create the GitHub release for a v* tag
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '11.0.x'
 
+      # a v1.2.3 tag builds version 1.2.3; other builds use the version in the project
+      - name: Version
+        id: version
+        shell: pwsh
+        run: |
+          $v = if ($env:GITHUB_REF -like 'refs/tags/v*') { $env:GITHUB_REF_NAME.Substring(1) } else { ([xml](Get-Content JaydensTaskbar.csproj)).Project.PropertyGroup.Version | Select-Object -First 1 }
+          "version=$v" >> $env:GITHUB_OUTPUT
+
       - name: Publish
-        run: dotnet publish JaydensTaskbar.csproj -c Release --nologo
+        run: dotnet publish JaydensTaskbar.csproj -c Release --nologo -p:Version=${{ steps.version.outputs.version }}
 
       # the self-test checks the dock magnify math and pin matching (CI machines have no Smart App Control)
       - name: Self-test
@@ -27,9 +38,42 @@ jobs:
           Get-Content app\selftest.txt
           if ($p.ExitCode -ne 0) { exit 1 }
 
-      - uses: actions/upload-artifact@v4
+      # the file details code signing checks (see .signpath/artifact-configuration.xml)
+      - name: File details
+        shell: pwsh
+        run: (Get-Item app\JaydensTaskbar.exe).VersionInfo | Format-List ProductName, ProductVersion, FileVersion, CompanyName, LegalCopyright
+
+      - name: Upload unsigned build
+        id: upload-unsigned
+        uses: actions/upload-artifact@v7
         with:
-          name: JaydensTaskbar
-          path: |
-            app/
-            !app/selftest.txt
+          name: JaydensTaskbar-unsigned
+          path: app/JaydensTaskbar.exe
+
+      # runs once SignPath Foundation has accepted the project and the SIGNPATH_* settings exist in the repo
+      - name: Sign with SignPath
+        if: startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600   # each request waits for a manual approval
+          output-artifact-directory: signed
+          parameters: |
+            version: ${{ toJSON(steps.version.outputs.version) }}
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $signed = Test-Path signed\JaydensTaskbar.exe
+          $exe = if ($signed) { 'signed\JaydensTaskbar.exe' } else { 'app\JaydensTaskbar.exe' }
+          $note = if ($signed) { 'Signed build.' } else { 'Not code-signed yet: Smart App Control blocks it, and SmartScreen may warn.' }
+          gh release create $env:GITHUB_REF_NAME $exe --title "Jayden's Taskbar $env:VERSION" --notes "$note Needs the .NET 11 Desktop Runtime. See the README for what it changes and how to uninstall."

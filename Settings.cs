@@ -28,6 +28,7 @@ namespace JaydensTaskbar
         // Safety net: how the Windows taskbar was before we hid it, and whether it is hidden right now.
         public int OriginalTaskbarState { get; set; } = -1;
         public bool TaskbarHiddenByUs { get; set; }
+        public bool Welcomed { get; set; }      // the first-run notice was shown
 
         public static string Dir => AppContext.BaseDirectory;
         static string FilePath => Path.Combine(Dir, "settings.json");

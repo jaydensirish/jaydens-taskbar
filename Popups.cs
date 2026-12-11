@@ -378,15 +378,16 @@ namespace JaydensTaskbar
     {
         public HintToast(string text)
         {
-            Body.Child = new TextBlock { Text = text, Margin = new Thickness(18, 11, 18, 12), FontSize = 13 };
+            Body.Child = new TextBlock { Text = text, Margin = new Thickness(18, 11, 18, 12), FontSize = 13, MaxWidth = 460, TextWrapping = TextWrapping.Wrap };
         }
 
-        public void ShowHint()
+        /// <summary>above: how much of the screen's bottom to keep clear (default: the Windows taskbar).</summary>
+        public void ShowHint(double above = 48, double seconds = 3.5)
         {
             ShowAt(size => new Point(
                 (SystemParameters.PrimaryScreenWidth - size.Width) / 2,
-                SystemParameters.PrimaryScreenHeight - 48 - 14 - size.Height + Edge)); // above the Windows taskbar
-            var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3.5) };
+                SystemParameters.PrimaryScreenHeight - above - 14 - size.Height + Edge));
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(seconds) };
             timer.Tick += (_, _) => { timer.Stop(); Dismiss(); };
             timer.Start();
         }

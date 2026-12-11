@@ -14,6 +14,22 @@ springy animations, your pinned apps, a Spotify song pill and its own settings.
 - Right-click the bar: settings, Task Manager, restart, quit
 - Hides in fullscreen apps (optional), starts with Windows (optional)
 
+## Install
+
+Download `JaydensTaskbar.exe` from [Releases](../../releases), put it in a folder of its own and run it.
+It needs the [.NET 11 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/11.0).
+
+**What it changes on your system** (a notice says so on first start):
+
+- It hides the Windows taskbar while it runs (sets it to auto-hide) and puts it back when you turn it off or quit.
+- It adds itself to the apps that start with Windows (HKCU `Run` key). Turn this off in its settings (the gear).
+- It saves `settings.json`, `log.txt` and a `pins` folder next to the exe. Nothing else is written.
+
+## Uninstall
+
+1. Run `JaydensTaskbar.exe --uninstall`. It closes the taskbar, brings the Windows taskbar back and removes the startup entry.
+2. Delete the folder.
+
 ## Build
 
 Needs the [.NET 11 SDK](https://dotnet.microsoft.com/download).
@@ -32,8 +48,22 @@ This publishes to `.\app` and starts the taskbar. `.\build.ps1 -NoStart` only bu
 
 ## Smart App Control
 
-Builds are not code-signed yet, so Windows 11 Smart App Control blocks them. Run it with Smart App Control off,
-or wait for signed releases.
+Releases are not code-signed yet, so Windows 11 Smart App Control blocks them. Signing is being set up (below).
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org)
+
+- Committers and reviewers: [jaydensirish](https://github.com/jaydensirish)
+- Approvers: [jaydensirish](https://github.com/jaydensirish)
+
+Every release is built from this repository by [GitHub Actions](.github/workflows/build.yml) and each signing request is approved by hand.
+
+## Privacy
+
+This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
+
+It reads the song Spotify is playing through Windows' own media controls, on your PC only.
 
 ## Credits
 
