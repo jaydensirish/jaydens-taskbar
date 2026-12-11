@@ -1,0 +1,15 @@
+# build output
+bin/
+obj/
+app/
+
+# files the app writes next to its exe
+settings.json
+settings.json.tmp
+log.txt
+log.txt.old
+selftest.txt
+pins/
+
+.vs/
+*.user

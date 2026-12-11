@@ -1,0 +1,35 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Publish
+        run: dotnet publish JaydensTaskbar.csproj -c Release --nologo
+
+      # the self-test checks the dock magnify math and pin matching (CI machines have no Smart App Control)
+      - name: Self-test
+        shell: pwsh
+        run: |
+          $p = Start-Process app\JaydensTaskbar.exe -ArgumentList '--selftest' -Wait -PassThru
+          Get-Content app\selftest.txt
+          if ($p.ExitCode -ne 0) { exit 1 }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JaydensTaskbar
+          path: |
+            app/
+            !app/selftest.txt
